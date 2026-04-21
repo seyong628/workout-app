@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON LOG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="logo">IRON&nbsp;LOG</h1>
+      <span class="user-badge">USER #1</span>
+    </div>
+  </header>
+
+  <!-- ── Tab Navigation ─────────────────────────── -->
+  <div class="tab-nav-wrap">
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="today">오늘의 운동</button>
+      <button class="tab-btn"        data-tab="ai">AI 루틴</button>
+      <button class="tab-btn"        data-tab="stats">통계</button>
+    </nav>
+  </div>
+
+  <!-- ── Main ───────────────────────────────────── -->
+  <main class="app-main">
+
+    <!-- ════════════════════════════════════════════
+         TAB 1 · 오늘의 운동
+    ════════════════════════════════════════════ -->
+    <section id="tab-today" class="tab-content active">
+      <div class="section-header">
+        <h2>오늘의 운동</h2>
+        <input type="date" id="workout-date" />
+      </div>
+
+      <!-- Add form -->
+      <div class="card">
+        <p class="card-label">운동 추가</p>
+        <div class="form-grid">
+          <div class="form-field span-full">
+            <label for="exercise-select">종목</label>
+            <select id="exercise-select">
+              <option value="">-- 운동 선택 --</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="sets-input">세트</label>
+            <input type="number" id="sets-input" placeholder="3" min="1" max="20" />
+          </div>
+          <div class="form-field">
+            <label for="reps-input">횟수</label>
+            <input type="number" id="reps-input" placeholder="10" min="1" max="100" />
+          </div>
+          <div class="form-field">
+            <label for="weight-input">무게 (kg)</label>
+            <input type="number" id="weight-input" placeholder="0" min="0" step="0.5" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="add-workout-btn">+ 기록 추가</button>
+      </div>
+
+      <!-- Workout list -->
+      <div id="today-list" class="workout-list"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         TAB 2 · AI 루틴
+    ════════════════════════════════════════════ -->
+    <section id="tab-ai" class="tab-content">
+      <div class="section-header">
+        <h2>AI 루틴 생성</h2>
+      </div>
+
+      <div class="card">
+        <p class="card-label">목표 설정</p>
+
+        <div class="form-row">
+          <label>운동 목표</label>
+          <div class="btn-group" id="goal-group">
+            <button class="toggle-btn active"
+              data-value="체중 감량 및 지방 연소">다이어트</button>
+            <button class="toggle-btn"
+              data-value="근력 증가 및 근육량 향상">근력</button>
+            <button class="toggle-btn"
+              data-value="체력 유지 및 전반적인 건강">유지보수</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>주당 운동일</label>
+          <div class="btn-group" id="days-group">
+            <button class="toggle-btn"        data-value="3">3일</button>
+            <button class="toggle-btn active" data-value="4">4일</button>
+            <button class="toggle-btn"        data-value="5">5일</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-large" id="generate-btn">
+          <span id="generate-btn-text">루틴 생성</span>
+          <span id="generate-spinner" class="spinner hidden"></span>
+        </button>
+      </div>
+
+      <!-- Result area -->
+      <div id="routine-result"></div>
+
+      <!-- Saved routines -->
+      <div class="section-header" style="margin-top:32px">
+        <h2>저장된 루틴</h2>
+      </div>
+      <div id="saved-routines-list"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════════
+         TAB 3 · 통계
+    ════════════════════════════════════════════ -->
+    <section id="tab-stats" class="tab-content">
+      <div class="section-header">
+        <h2>운동 통계</h2>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="stats-summary-grid">
+        <div class="stat-summary-card">
+          <div class="big-num" id="stat-days">-</div>
+          <div class="stat-label">운동한 날</div>
+        </div>
+        <div class="stat-summary-card">
+          <div class="big-num" id="stat-volume">-</div>
+          <div class="stat-label">총 볼륨 (kg)</div>
+        </div>
+        <div class="stat-summary-card">
+          <div class="big-num" id="stat-last">-</div>
+          <div class="stat-label">마지막 운동</div>
+        </div>
+      </div>
+
+      <!-- Volume chart -->
+      <div class="card">
+        <p class="card-label">최근 30일 운동 볼륨</p>
+        <div class="chart-container">
+          <canvas id="volume-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Best lifts -->
+      <div class="card">
+        <p class="card-label">종목별 최고 무게</p>
+        <div id="best-lifts"></div>
+      </div>
+    </section>
+
+  </main><!-- /.app-main -->
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

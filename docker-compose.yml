@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: workout_php
+    ports:
+      - "8080:80"
+    volumes:
+      - ./php/src:/var/www/html
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=workout_db
+      - DB_USER=workout_user
+      - DB_PASS=workout_pass
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - workout_net
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: workout_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: workout_db
+      MYSQL_USER: workout_user
+      MYSQL_PASSWORD: workout_pass
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - workout_net
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: workout_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - workout_net
+    restart: unless-stopped
+    # llama3.2 모델 자동 pull (첫 실행 시 수 분 소요)
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull llama3.2 && wait"]
+
+volumes:
+  mysql_data:
+  ollama_data:
+
+networks:
+  workout_net:
+    driver: bridge
